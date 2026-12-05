@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    container_name: delivery-delay-api
+    command: uvicorn app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      API_USERNAME: ${API_USERNAME:-student}
+      API_PASSWORD: ${API_PASSWORD:?Set API_PASSWORD in .env before starting the API}
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    restart: unless-stopped
+
+  trainer:
+    build: .
+    profiles: ["training"]
+    command: python train.py
+    volumes:
+      - ./artifacts:/app/artifacts
